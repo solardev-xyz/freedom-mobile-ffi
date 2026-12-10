@@ -17,7 +17,7 @@ use std::ffi::{c_char, CStr, CString};
 use std::time::{Duration, Instant};
 
 /// The engine ABI this test was written against (myotis v0.1.7).
-const EXPECTED_ABI: i32 = 22;
+const EXPECTED_ABI: i32 = 62;
 
 /// Copy + free a myotis-owned C string.
 fn take_string(ptr: *mut c_char) -> String {

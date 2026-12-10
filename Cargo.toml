@@ -42,12 +42,10 @@ radicle = ["dep:libradicle-uniffi"]
 tor = ["dep:arti-client", "dep:tor-rtcompat", "dep:tokio"]
 
 [dependencies]
-# UNRELEASED: both pinned by rev to the branches that export their tracing
-# layers (ant `log_layer`, freedom-ipfs `progress_layer`) for
-# `freedom_mobile_init_logging`. Swap for their release tags once those
-# branches are merged and tagged.
-ant-ffi = { git = "ssh://git@github.com/freedom-hq/ant.git", tag = "v0.5.78" }
-freedom-ipfs-mobile = { git = "ssh://git@github.com/solardev-xyz/freedom-ipfs.git", tag = "v0.4.5" }
+# Both export the tracing layers (ant `log_layer`, freedom-ipfs
+# `progress_layer`) that `freedom_mobile_init_logging` installs.
+ant-ffi = { git = "ssh://git@github.com/freedom-hq/ant.git", tag = "v0.5.81" }
+freedom-ipfs-mobile = { git = "ssh://git@github.com/solardev-xyz/freedom-ipfs.git", tag = "v0.4.6" }
 # The one process-wide subscriber carrying both nodes' layers
 # (`freedom_mobile_init_logging`). Same 0.3 the nodes already link.
 # `tracing` installs it and `tracing-log` bridges `log` records into it —
@@ -57,9 +55,10 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["r
 tracing = { version = "0.1", default-features = false, features = ["std"] }
 tracing-log = { version = "0.2", default-features = false, features = ["log-tracer", "std"] }
 # SPIKE (Phase 0): Myotis — fully-P2P verified Ethereum light client
-# (myotis_* C ABI, JSON-over-C-strings like ant_*). v0.1.15 = engine ABI 45 (EL discovery and
-# peer-pool work, v0.1.14 trust checkpoints). Public repo, https is fine.
-myotis-engine = { git = "https://github.com/biafra23/myotis.git", tag = "v0.1.15" }
+# (myotis_* C ABI, JSON-over-C-strings like ant_*). v0.1.25 = engine ABI 62 (additive since
+# ABI 45: checkpoint tables for old blocks, data-usage metering, checkpoint alarm). The repo
+# moved from biafra23/myotis to VesperBats/myotis. Public repo, https is fine.
+myotis-engine = { git = "https://github.com/VesperBats/myotis.git", tag = "v0.1.25" }
 # Fourth member: Radicle (UniFFI `uniffi_libradicle_uniffi_*` scaffolding
 # symbols, JSON-string returns mirroring the desktop napi addon). `no-spawn`
 # is what lets the phone publish: the embedded node serves fetches in-process
