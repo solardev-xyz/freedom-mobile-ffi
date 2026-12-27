@@ -43,7 +43,7 @@ void freedom_tor_stop(void);
  */
 char *freedom_tor_status_json(void);
 
-/* The linked Arti version, e.g. "0.46.0". Static; do not free. */
+/* The linked Arti version, e.g. "0.49.0". Static; do not free. */
 const char *freedom_tor_version(void);
 
 void freedom_tor_string_free(char *s);

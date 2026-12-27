@@ -11,6 +11,8 @@ module FreedomMobile {
     header "freedom_ipfs.h"
     header "myotis_engine.h"
     header "freedom_mobile.h"
+    header "freedom_core.h"
+    header "freedom_gateway.h"
     link framework "Security"
     link framework "SystemConfiguration"
     link framework "CoreFoundation"

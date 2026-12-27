@@ -51,7 +51,7 @@ use tor_rtcompat::PreferredRuntime;
 
 /// The Arti release linked in, as reported to the app. Cargo.toml pins
 /// `arti-client` to exactly this version; bump both together.
-pub const ARTI_VERSION: &str = "0.46.0";
+pub const ARTI_VERSION: &str = "0.49.0";
 
 /// How long a CONNECT may take (onion-service rendezvous included) before
 /// the SOCKS client is told the host is unreachable (reply 0x04, the same
@@ -507,10 +507,10 @@ fn json_str(s: &str) -> String {
     out
 }
 
-/// The linked Arti version (e.g. "0.46.0"). Static; do not free.
+/// The linked Arti version (e.g. "0.49.0"). Static; do not free.
 #[no_mangle]
 pub extern "C" fn freedom_tor_version() -> *const c_char {
-    static V: &CStr = c"0.46.0";
+    static V: &CStr = c"0.49.0";
     debug_assert_eq!(V.to_str().unwrap(), ARTI_VERSION);
     V.as_ptr()
 }

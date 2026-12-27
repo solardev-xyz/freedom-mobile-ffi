@@ -29,12 +29,19 @@ name = "freedom_mobile_ffi"
 # keeps its surface; the Android build passes --no-default-features
 # because freedom-browser-android exposes no wallet UI and its previous
 # standalone libant_ffi.so was built without it.
-default = ["chain", "radicle"]
+default = ["chain", "radicle", "core"]
 chain = ["ant-ffi/chain"]
 # `radicle`: the embedded Radicle node (libradicle-uniffi, Swift-facing
 # UniFFI surface). Default-on for the iOS xcframework; the Android build's
 # --no-default-features drops it (no Kotlin bindings, no consumer there yet).
 radicle = ["dep:libradicle-uniffi"]
+# `core`: freedom-core's engine in the app's process (`freedom_core_*`,
+# include/freedom_core.h; src/freedom_core.rs). Default-on for the iOS xcframework;
+# Android's --no-default-features drops it until that app moves too.
+core = [
+    "dep:freedom-cored", "dep:serde", "dep:serde_json",
+    "dep:freedom-ipfs-addr", "dep:reqwest", "dep:thiserror", "dep:tokio", "dep:zeroize",
+]
 # `tor`: an embedded Arti (Tor) client behind a loopback SOCKS5 listener
 # that only connects to `.onion` hosts (`freedom_tor_*`, include/freedom_tor.h;
 # src/tor.rs). Opt-in on both platforms: freedom-browser-android turns it on
@@ -44,8 +51,24 @@ tor = ["dep:arti-client", "dep:tor-rtcompat", "dep:tokio"]
 [dependencies]
 # Both export the tracing layers (ant `log_layer`, freedom-ipfs
 # `progress_layer`) that `freedom_mobile_init_logging` installs.
-ant-ffi = { git = "ssh://git@github.com/freedom-hq/ant.git", tag = "v0.5.81" }
-freedom-ipfs-mobile = { git = "ssh://git@github.com/solardev-xyz/freedom-ipfs.git", tag = "v0.4.6" }
+# Until Ant's next release: the head of its #376, which stands on #374. It has
+# rusqlite 0.41, as the engine and freedom-ipfs do, and the host's say in a
+# transaction's number, which the engine's wallet needs.
+ant-ffi = { git = "ssh://git@github.com/freedom-hq/ant.git", rev = "34012f26894bc54fa9a1a5be47e8b64d2ebc1241" }
+freedom-ipfs-mobile = { git = "ssh://git@github.com/solardev-xyz/freedom-ipfs.git", tag = "v0.5.0" }
+# freedom-core's engine, as a library (its design 0018). Its SQLite and the
+# nodes' must be one version: see the patch section.
+freedom-cored = { git = "https://github.com/solardev-xyz/freedom-core.git", tag = "cored-v0.50.0", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+# src/gateway.rs: the client for the gateways that contracts name, and which
+# addresses it may dial. The versions the nodes already link.
+freedom-ipfs-addr = { git = "ssh://git@github.com/solardev-xyz/freedom-ipfs.git", tag = "v0.5.0", optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"], optional = true }
+thiserror = { version = "2", optional = true }
+serde_json = { version = "1", optional = true }
+# src/nodes.rs: the one copy of a node's key it makes. The version the engine
+# links.
+zeroize = { version = "1", optional = true }
 # The one process-wide subscriber carrying both nodes' layers
 # (`freedom_mobile_init_logging`). Same 0.3 the nodes already link.
 # `tracing` installs it and `tracing-log` bridges `log` records into it —
@@ -68,8 +91,8 @@ libradicle-uniffi = { git = "ssh://git@github.com/solardev-xyz/libradicle.git", 
 # Arti, pinned exactly: src/tor.rs reports ARTI_VERSION as the Tor client's
 # version, so bump both together. rustls (not native-tls: no OpenSSL on
 # Android) and the onion-service client, nothing else.
-arti-client = { version = "=0.46.0", default-features = false, features = ["tokio", "rustls", "compression", "onion-service-client", "static-sqlite"], optional = true }
-tor-rtcompat = { version = "=0.46.0", default-features = false, features = ["tokio", "rustls"], optional = true }
+arti-client = { version = "=0.49.0", default-features = false, features = ["tokio", "rustls", "compression", "onion-service-client", "static-sqlite"], optional = true }
+tor-rtcompat = { version = "=0.49.0", default-features = false, features = ["tokio", "rustls"], optional = true }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "time", "sync", "macros"], optional = true }
 
 # Local-dev override: point at sibling checkouts to test un-tagged work
@@ -80,6 +103,10 @@ tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "time"
 # freedom-ipfs-mobile = { path = "../freedom-ipfs/crates/freedom-ipfs-mobile" }
 
 [dev-dependencies]
+# tests/core.rs: a profile of its own for each test.
+tempfile = "3"
+# src/nodes/tests.rs: a key store in memory.
+fc-keystore = { git = "https://github.com/solardev-xyz/freedom-core.git", tag = "cored-v0.50.0" }
 # tests/radicle_smoke.rs parses the JSON-string returns.
 serde_json = "1"
 # tests/logging_log_preinstalled.rs installs a host `log` logger first.
