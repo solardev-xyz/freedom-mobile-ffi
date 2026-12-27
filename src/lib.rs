@@ -10,9 +10,10 @@
 //!
 //! Nothing else lives here on purpose: the value of this crate is the
 //! single compilation graph (one std / allocator / libp2p / tokio), not
-//! any new behaviour — with one exception, [`freedom_mobile_init_logging`]:
-//! the `tracing` subscriber is process-wide, and both nodes want a layer
-//! on it, so only the crate that links them both can install it.
+//! any new behaviour. The exceptions are C layers for members that bring
+//! none (`freedom_core`, `gateway`, `tor`), and [`freedom_mobile_init_logging`]: the
+//! `tracing` subscriber is process-wide, and both nodes want a layer on it,
+//! so only the crate that links them both can install it.
 
 pub use ant_ffi::*;
 pub use freedom_ipfs_mobile::*;
@@ -35,6 +36,24 @@ pub use libradicle_uniffi::*;
 pub mod tor;
 #[cfg(feature = "tor")]
 pub use tor::*;
+
+// Sixth member: freedom-core's engine, `freedom_core_*`
+// (include/freedom_core.h). It speaks frames, not C, so the C layer is here.
+#[cfg(feature = "core")]
+pub mod freedom_core;
+#[cfg(feature = "core")]
+pub use freedom_core::*;
+// The nodes that start with a key the engine keeps.
+#[cfg(feature = "core")]
+pub mod nodes;
+#[cfg(feature = "core")]
+pub use nodes::*;
+// What the engine asks its host to fetch from the gateways that contracts
+// name (include/freedom_gateway.h).
+#[cfg(feature = "core")]
+pub mod gateway;
+#[cfg(feature = "core")]
+pub use gateway::*;
 
 /// Install the process's one `tracing` subscriber, carrying both nodes'
 /// layers: ant's log output (logcat tag `ant-ffi` on Android, stderr
